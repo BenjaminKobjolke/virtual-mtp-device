@@ -12,11 +12,17 @@
   ],
   "analysis_commands": [
     "uv run pytest tests/test_device.py",
-    "tools/analyze_changed_and_new_files.bat"
+    "tools/analyze_changed_and_new_files.bat",
+    "tools\\analyze_code.bat"
   ],
   "analysis_commands_seen": {
     "scripts": [
-      "check.bat"
+      "analyze_changed_and_new_files.bat",
+      "analyze_code.bat",
+      "analyze_code_config.bat",
+      "analyze_code_config.example.bat",
+      "check.bat",
+      "graphify_update.bat"
     ],
     "tests": true
   },
