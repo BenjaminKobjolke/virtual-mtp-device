@@ -3,6 +3,17 @@
     "TICKETS_WATCHER_COMMANDS.md": 3
   },
   "command_check_scripts": [
-    "check.bat"
-  ]
+    "check.bat",
+    "graphify_update.bat"
+  ],
+  "analysis_commands": [],
+  "analysis_commands_seen": {
+    "scripts": [
+      "check.bat"
+    ],
+    "tests": true
+  },
+  "analysis_tests_answered": true,
+  "analysis_code_quality_answered": true,
+  "project_id": 12418
 }
