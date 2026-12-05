@@ -17,6 +17,8 @@ HANDOFF.md
 claude-plans/
 PLAN.md
 graphify-out/
+src/graphify-out/
+coding-rules.json
 tmp/commit_msg.tmp
 code_analysis_results/
 .reasonix/
