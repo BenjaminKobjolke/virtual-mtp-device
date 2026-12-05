@@ -1,11 +1,14 @@
 @echo off
-rem Detach the virtual phone and stop the server.
+rem Detach and stop only the session identified by the same ID used to start it.
 setlocal
-where usbip >nul 2>&1 || set "PATH=%PATH%;%ProgramFiles%\USBip"
+cd /d "%~dp0"
 
-usbip detach --all
-if exist "%TEMP%\virtual-mtp-device.pid" (
-    for /f %%p in (%TEMP%\virtual-mtp-device.pid) do taskkill /PID %%p /F >nul
-    del "%TEMP%\virtual-mtp-device.pid"
+if "%~1"=="" (
+    echo Usage: stop.bat ^<session-id^>
+    exit /b 2
 )
-echo Stopped.
+
+where usbip >nul 2>&1 || set "PATH=%PATH%;%ProgramFiles%\USBip"
+uv run virtual-mtp-device stop "%~1"
+if errorlevel 1 exit /b %errorlevel%
+exit /b 0

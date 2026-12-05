@@ -32,3 +32,27 @@ def test_browse_read_and_write(tmp_path):
 
         host.create_file(root["Music"], "new.txt", b"uploaded")
         assert (tmp_path / "Music" / "new.txt").read_bytes() == b"uploaded"
+
+
+def test_two_devices_read_from_separate_folders(tmp_path):
+    first_folder = tmp_path / "first"
+    second_folder = tmp_path / "second"
+    first_folder.mkdir()
+    second_folder.mkdir()
+    (first_folder / "marker.txt").write_text("first")
+    (second_folder / "marker.txt").write_text("second")
+
+    first_loop = Loopback()
+    second_loop = Loopback()
+    build_device(first_folder, "First session").plug(via=first_loop)
+    build_device(second_folder, "Second session").plug(via=second_loop)
+
+    with MtpHost.open(transport=first_loop) as first_host:
+        first_host.open_session()
+        first_root = children(first_host, 0xFFFFFFFF)
+        assert first_host.get_object(first_root["marker.txt"]) == b"first"
+
+    with MtpHost.open(transport=second_loop) as second_host:
+        second_host.open_session()
+        second_root = children(second_host, 0xFFFFFFFF)
+        assert second_host.get_object(second_root["marker.txt"]) == b"second"

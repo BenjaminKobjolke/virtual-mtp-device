@@ -9,7 +9,6 @@ import argparse
 import logging
 import os
 import shutil
-import tempfile
 import time
 from pathlib import Path
 
@@ -18,13 +17,13 @@ from usbip.classes.device import MTP
 from usbip.device import USBDevice
 
 VID, PID = 0x1209, 0x0010  # pid.codes test VID/PID, also used by usbip-python's example
-PID_FILE = Path(tempfile.gettempdir()) / "virtual-mtp-device.pid"
 
 
 class FilesystemStore:
     """MTP storage backed by a folder. Paths are relative, "/"-separated, "" = root.
 
-    Taken from usbip-python's examples/mtp_device.py (MIT, Copyright (C) 2026 Jabez Winston).
+    Taken from usbip-python's examples/mtp_device.py (MIT, Copyright (C) 2026
+    Jabez Winston).
     """
 
     def __init__(self, root, read_only=False, description="Internal storage"):
@@ -78,30 +77,25 @@ class FilesystemStore:
         return (u.total, u.free)
 
 
-def build_device(folder, name="Virtual Phone"):
-    dev = USBDevice(VID, PID, product=name, manufacturer="virtual-mtp-device", serial="0001")
+def build_device(
+    folder: str | Path, name: str = "Virtual Phone", serial: str = "0001"
+) -> USBDevice:
+    dev = USBDevice(
+        VID, PID, product=name, manufacturer="virtual-mtp-device", serial=serial
+    )
     dev.set_speed(usbip.SPEED_FULL)
     dev.add(MTP(FilesystemStore(folder), name=name))
     return dev
 
 
-def main():
-    ap = argparse.ArgumentParser(description="Serve a folder as a virtual MTP device over USB/IP.")
-    ap.add_argument("folder", nargs="?", default="storage", help="folder to serve (default: storage)")
-    ap.add_argument("--name", default="Virtual Phone", help="device name shown in Explorer")
-    ap.add_argument("--port", type=int, default=3240)
-    ap.add_argument("--verbose", action="store_true", help="log every MTP request")
-    args = ap.parse_args()
-
-    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO)
-    if not os.path.isdir(args.folder):
-        ap.error(f"not a folder: {args.folder}")
-
-    dev = build_device(args.folder, args.name)
+def _serve(folder: Path, name: str, port: int, serial: str, verbose: bool) -> None:
+    logging.basicConfig(level=logging.DEBUG if verbose else logging.INFO)
+    if not folder.is_dir():
+        raise ValueError(f"not a folder: {folder}")
+    dev = build_device(folder, name, serial)
     # 127.0.0.1 only: the folder is served read-write, keep it off the network
-    dev.plug(via=usbip.USBIP("127.0.0.1", args.port))
-    PID_FILE.write_text(str(os.getpid()))
-    print(f"Serving {os.path.abspath(args.folder)} as '{args.name}' on 127.0.0.1:{args.port}, busid 1-1")
+    dev.plug(via=usbip.USBIP("127.0.0.1", port))
+    print(f"Serving {folder.resolve()} as '{name}' on 127.0.0.1:{port}, busid 1-1")
     try:
         while True:
             time.sleep(3600)
@@ -109,4 +103,57 @@ def main():
         pass
     finally:
         dev.unplug()
-        PID_FILE.unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(
+        description="Manage session-isolated virtual MTP devices."
+    )
+    commands = ap.add_subparsers(dest="command", required=True)
+
+    start_parser = commands.add_parser("start", help="start and attach one session")
+    start_parser.add_argument("session_id", help="stable lowercase session identifier")
+    start_parser.add_argument(
+        "folder", type=Path, help="storage folder owned by this session"
+    )
+
+    stop_parser = commands.add_parser("stop", help="detach and stop one session")
+    stop_parser.add_argument(
+        "session_id", help="the identifier used when starting the session"
+    )
+
+    serve_parser = commands.add_parser("serve", help="run the isolated USB/IP server")
+    serve_parser.add_argument("folder", type=Path)
+    serve_parser.add_argument("--name", default="Virtual Phone")
+    serve_parser.add_argument("--port", type=int, required=True)
+    serve_parser.add_argument("--serial", required=True)
+    serve_parser.add_argument("--verbose", action="store_true")
+
+    args = ap.parse_args(argv)
+    if args.command == "serve":
+        _serve(args.folder, args.name, args.port, args.serial, args.verbose)
+        return
+
+    from virtual_mtp_device.lifecycle import (
+        CommandUsbIpController,
+        ServerProcessController,
+        SessionLifecycle,
+    )
+
+    local_app_data = Path(
+        os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")
+    )
+    lifecycle = SessionLifecycle(
+        local_app_data / "virtual-mtp-device" / "sessions",
+        ServerProcessController(),
+        CommandUsbIpController(),
+    )
+    if args.command == "start":
+        state = lifecycle.start_session(args.session_id, args.folder)
+        print(
+            f"Attached session '{state.session_id}' on USB/IP host port "
+            f"{state.attachment_handle}."
+        )
+    else:
+        lifecycle.stop_session(args.session_id)
+        print(f"Stopped session '{args.session_id}'.")
