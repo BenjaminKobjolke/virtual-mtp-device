@@ -45,4 +45,4 @@ The tests drive the device through usbip-python's in-process MTP host; no driver
 
 ## Licenses
 
-`FilesystemStore` is taken from usbip-python's `examples/mtp_device.py` (MIT).
+MIT, see `LICENSE`. `FilesystemStore` is taken from usbip-python's `examples/mtp_device.py` (MIT).

@@ -5,6 +5,8 @@ description = "Serve a folder as a virtual MTP device on Windows over USB/IP"
 authors = [
     { name = "Benjamin Kobjolke", email = "b.kobjolke@xida.de" }
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
     "usbip>=0.7.0",
