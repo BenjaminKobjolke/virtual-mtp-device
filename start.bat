@@ -4,6 +4,8 @@ setlocal
 cd /d "%~dp0"
 set "FOLDER=%~1"
 if "%FOLDER%"=="" set "FOLDER=%~dp0storage"
+rem git does not keep empty folders; the sample needs one
+if not exist "%~dp0storage\Empty folder" mkdir "%~dp0storage\Empty folder"
 where usbip >nul 2>&1 || set "PATH=%PATH%;%ProgramFiles%\USBip"
 
 start "virtual-mtp-device" uv run virtual-mtp-device "%FOLDER%"

@@ -33,7 +33,7 @@ The folder is served read-write: deleting or copying files in Explorer changes i
 listens on 127.0.0.1 only.
 
 `storage\` holds sample files: nested folders, a Unicode file name and an empty folder
-(`storage\Empty folder`; git drops empty folders, recreate it after a clone).
+(`storage\Empty folder`; git drops empty folders, so `start.bat` creates it).
 
 ## Tests
 
