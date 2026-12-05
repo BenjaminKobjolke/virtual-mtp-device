@@ -6,7 +6,9 @@
     "check.bat",
     "graphify_update.bat"
   ],
-  "analysis_commands": [],
+  "analysis_commands": [
+    "uv run pytest tests/test_device.py"
+  ],
   "analysis_commands_seen": {
     "scripts": [
       "check.bat"
@@ -15,5 +17,10 @@
   },
   "analysis_tests_answered": true,
   "analysis_code_quality_answered": true,
-  "project_id": 12418
+  "project_id": 12418,
+  "analysis_command_states": {
+    "uv run pytest tests/test_device.py": {
+      "test": "green"
+    }
+  }
 }
