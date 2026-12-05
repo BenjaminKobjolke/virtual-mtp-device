@@ -21,4 +21,5 @@ src/graphify-out/
 coding-rules.json
 tmp/commit_msg.tmp
 code_analysis_results/
+tools/analyze_code_config.bat
 .reasonix/

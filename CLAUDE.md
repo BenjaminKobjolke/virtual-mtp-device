@@ -32,3 +32,12 @@ they are intentionally referenced, not imported.
 
 This project's code directory is `src/`.
 
+## Code Analysis
+
+Run the changed-files analyzer after implementing a feature, finishing a plan, or fixing a bug:
+
+```powershell
+cmd /c ".\tools\analyze_changed_and_new_files.bat"
+```
+
+This checks new and modified files against Git `HEAD`; it writes per-rule reports to `code_analysis_results/` and fails on warnings or errors. Use the full analyzer only for an explicit whole-project audit or when the working tree is clean. The full analyzer is `tools/analyze_code.bat`.
